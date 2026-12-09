@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="594mm" height="841mm" viewBox="0 0 594 841">
+<rect x="0" y="0" width="594" height="841" fill="#FFFFFF"/>
+<rect x="10" y="10" width="574" height="821" fill="none" stroke="#222" stroke-width="0.9"/>
+<line x1="97" y1="562" x2="497" y2="562" stroke="#C00" stroke-width="0.35"/>
+<text x="297" y="559" font-family="Arial,sans-serif" font-size="7.5" fill="#C00" text-anchor="middle">4000 test</text>
+<text x="528.4" y="312" font-family="Arial,sans-serif" font-size="7.5" fill="#C00" text-anchor="middle" transform="rotate(-90 528.4 312)">4400 test</text>
+<polygon points="97,562 100,560.7 100,563.3" fill="#C00"/>
+</svg>
