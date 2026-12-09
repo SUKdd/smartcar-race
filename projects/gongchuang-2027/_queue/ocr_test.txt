@@ -1,0 +1,16 @@
+你有 subagent 能力，最多可以同时开 3 个。这一轮请开 3 个 subagent 并行执行，不要串行排队。
+
+subagent A：
+读这张图 C:\Users\SKDD.I5-14600KF-SKDD\Desktop\workbuddy workspace\工创\_ocr_test\p1.png
+第一步只回一句：能不能看到这张图（能 / 不能）。
+如果能，把图里的板书内容逐行识别成文字，数学公式用 Unicode 符号（∑ ∫ ≤ ≥ ≠ √ λ σ θ π ω），不要用 LaTeX 反斜杠。
+
+subagent B：
+读 C:\Users\SKDD.I5-14600KF-SKDD\Desktop\workbuddy workspace\工创\_ocr_test\p2.png
+同样两步：先回能不能看到，再把板书逐行识别成文字，公式同样用 Unicode。
+
+subagent C：
+用 PyMuPDF 检查 C:\Users\SKDD.I5-14600KF-SKDD\Desktop\20026学习‘\复习资料\考研\宋浩线性代数-零基础25讲.pdf
+回三件事：总页数、书签条数、第 1 条和第 25 条书签的标题与页码。
+
+三个都完成后，用一段话汇总，标明 A / B / C 各自结果。如果某个 subagent 看不到图，直接写「看不到」，不要编造内容。

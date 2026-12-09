@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="6000mm" height="2000mm" viewBox="0 0 6000 2000" font-family="Microsoft YaHei, sans-serif">
+<rect width="6000" height="2000" fill="#ffffff"/>
+<rect x="1" y="1" width="5998" height="1998" fill="none" stroke="#333" stroke-width="2"/>
+<polyline points="410,1580 700,420 1440,900 3170,440 4160,560 5110,370 5450,1560 3250,1650 2500,1250 410,1580" fill="none" stroke="#1D5FA5" stroke-width="3" stroke-dasharray="30 22" opacity="0.55"/>
+<text x="555" y="978" font-size="26" fill="#1D5FA5" text-anchor="middle" dominant-baseline="middle">1196</text>
+<text x="1070" y="638" font-size="26" fill="#1D5FA5" text-anchor="middle" dominant-baseline="middle">882</text>
+<text x="2305" y="648" font-size="26" fill="#1D5FA5" text-anchor="middle" dominant-baseline="middle">1790</text>
+<text x="3665" y="478" font-size="26" fill="#1D5FA5" text-anchor="middle" dominant-baseline="middle">997</text>
+<text x="4635" y="443" font-size="26" fill="#1D5FA5" text-anchor="middle" dominant-baseline="middle">969</text>
+<text x="5280" y="943" font-size="26" fill="#1D5FA5" text-anchor="middle" dominant-baseline="middle">1238</text>
+<text x="4350" y="1583" font-size="26" fill="#1D5FA5" text-anchor="middle" dominant-baseline="middle">2202</text>
+<text x="2875" y="1428" font-size="26" fill="#1D5FA5" text-anchor="middle" dominant-baseline="middle">850</text>
+<text x="1455" y="1393" font-size="26" fill="#1D5FA5" text-anchor="middle" dominant-baseline="middle">2116</text>
+<circle cx="410" cy="1580" r="30" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="410" cy="1580" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="410" y="1635" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">地球</text>
+<circle cx="365" cy="1330" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="365" y="1385" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">月球</text>
+<circle cx="700" cy="420" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="700" y="475" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">金星</text>
+<circle cx="1440" cy="900" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="1440" y="955" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">太阳</text>
+<circle cx="3090" cy="590" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="3045" y="602" font-size="38" fill="#B00" text-anchor="end" dominant-baseline="middle">火星</text>
+<circle cx="3170" cy="440" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="3215" y="428" font-size="38" fill="#B00" text-anchor="start" dominant-baseline="middle">谷神星</text>
+<circle cx="3790" cy="1200" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="3790" y="1255" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">土星</text>
+<circle cx="4160" cy="560" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="4160" y="615" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">天王星</text>
+<circle cx="4660" cy="880" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="4660" y="935" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">海王星</text>
+<circle cx="5110" cy="370" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="5110" y="425" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">冥王星</text>
+<circle cx="5560" cy="680" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="5560" y="735" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">阋神星</text>
+<circle cx="5450" cy="1560" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="5450" y="1615" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">鸟神星</text>
+<circle cx="4750" cy="1300" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="4750" y="1355" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">妊神星</text>
+<circle cx="3250" cy="1650" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="3250" y="1705" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">木星</text>
+<circle cx="2500" cy="1250" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<text x="2500" y="1305" font-size="38" fill="#B00" text-anchor="middle" dominant-baseline="middle">水星</text>
+<text x="60" y="140" font-size="120" fill="#333">太阳能电动车 · 复刻宇宙行 · 训练场地 6000×2000</text>
+<text x="60" y="1920" font-size="70" fill="#888">红圆 Φ40 · 双圆外环 Φ60 · 初赛 9 段累计 12239 mm · 蓝色虚线为初赛顺序 · 数值为段长 mm</text>
+</svg>

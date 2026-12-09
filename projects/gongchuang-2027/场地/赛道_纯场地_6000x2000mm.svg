@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="6000mm" height="2000mm" viewBox="0 0 6000 2000" font-family="Microsoft YaHei, sans-serif">
+<rect width="6000" height="2000" fill="#ffffff"/>
+<rect x="1" y="1" width="5998" height="1998" fill="none" stroke="#333" stroke-width="2"/>
+<circle cx="410" cy="1580" r="30" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="410" cy="1580" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="365" cy="1330" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="700" cy="420" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="1440" cy="900" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="3090" cy="590" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="3170" cy="440" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="3790" cy="1200" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="4160" cy="560" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="4660" cy="880" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="5110" cy="370" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="5560" cy="680" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="5450" cy="1560" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="4750" cy="1300" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="3250" cy="1650" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+<circle cx="2500" cy="1250" r="20" fill="none" stroke="#D01010" stroke-width="2"/>
+</svg>

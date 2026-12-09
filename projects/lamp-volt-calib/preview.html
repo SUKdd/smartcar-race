@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>灯压校准 · 桌面预览</title>
+<style>
+  /* 不使用 CSS 变量、grid、flex gap：兼容 Android 5/6 的原厂 WebView（Chromium 44 级别） */
+  * { box-sizing: border-box; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: #f5f6f8; color: #1f2329;
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 20px 14px 60px; overflow-x: hidden; }
+  header { display: flex; align-items: center; margin-bottom: 6px; }
+  header svg { flex: none; }
+  header .htext { margin-left: 14px; min-width: 0; }
+  h1 { font-size: 23px; font-weight: 600; margin: 0; letter-spacing: .5px; }
+  .sub { color: #6b7280; font-size: 12px; margin: 2px 0 0; }
+  .banner { margin: 16px 0 18px; padding: 11px 14px; background: #fff; border: 1px solid #e9ebef; word-break: break-word;
+    border-left: 4px solid #1d4ed8; border-radius: 10px; font-size: 12.5px; color: #374151; line-height: 1.7; }
+  .banner code { background: #f1f5ff; padding: 1px 4px; border-radius: 4px; font-size: 12px; }
+  .grid { display: flex; flex-wrap: wrap; margin: 0 -8px; }
+  .col { flex: 1 1 400px; min-width: 0; padding: 0 8px; }
+  .card { background: #fff; border: 1px solid #e9ebef; border-radius: 12px; padding: 18px; margin-bottom: 16px; overflow: hidden; }
+  .sec { font-size: 15px; font-weight: 600; margin: 0 0 12px; padding-left: 10px; border-left: 4px solid #1d4ed8; }
+  .field { display: flex; align-items: center; padding: 7px 0; border-bottom: 1px solid #f3f4f6; }
+  .field:last-of-type { border-bottom: none; }
+  .field label { width: 140px; flex: none; color: #374151; font-size: 13px; margin-right: 8px; }
+  .field input, .field select { flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid #dfe2e7;
+    border-radius: 7px; font-size: 13px; color: #1f2329; background: #fff; font-variant-numeric: tabular-nums; }
+  .unit { flex: none; width: 62px; text-align: right; color: #9ca3af; font-size: 12px; }
+  .note { color: #8b909a; font-size: 12px; margin: 9px 0 0; line-height: 1.7; word-break: break-word; }
+  .btnrow { display: flex; margin-top: 14px; }
+  .btnrow > * { margin-right: 10px; }
+  .btnrow > *:last-child { margin-right: 0; }
+  button { padding: 9px 16px; font-size: 13px; border-radius: 8px; cursor: pointer;
+    border: 1px solid #e9ebef; background: #f3f4f6; color: #374151; }
+  button.primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+  button:active { opacity: .85; }
+  .kv { display: flex; justify-content: space-between; align-items: flex-start; padding: 7px 0;
+    border-bottom: 1px solid #f3f4f6; font-size: 13px; }
+  .kv:last-child { border-bottom: none; }
+  .kv span:first-child { flex: 0 0 auto; color: #6b7280; margin-right: 12px; }
+  .kv span:last-child { flex: 0 1 auto; min-width: 0; text-align: right; word-break: break-word; font-variant-numeric: tabular-nums; }
+  .big { font-size: 32px; font-weight: 600; color: #1d4ed8; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .big small { font-size: 12px; font-weight: 400; color: #6b7280; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 7px; text-align: right; border-bottom: 1px solid #f1f2f4; white-space: nowrap; }
+  th { color: #9ca3af; font-weight: 500; font-size: 12px; }
+  th:first-child, td:first-child { text-align: left; }
+  td.strong { color: #1d4ed8; font-weight: 600; }
+  td.del { text-align: center; width: 38px; }
+  td.del button { border: none; background: transparent; padding: 2px 4px; font-size: 12px; line-height: 1.3; color: #b45309; }
+  .empty { color: #9ca3af; font-size: 13px; padding: 16px 0; text-align: center; }
+  .chartwrap { width: 100%; margin: 14px 0 4px; }
+  canvas { display: block; width: 100%; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; font-size: 12px; color: #6b7280; margin-top: 4px; }
+  .legend span { margin: 0 10px; }
+  .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
+  details { background: #fff; border: 1px solid #e9ebef; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  details p { font-size: 13px; color: #374151; line-height: 1.8; }
+  .eq { font-family: "Courier New", monospace; background: #f8fafc; padding: 10px 14px;
+    border-radius: 7px; font-size: 13px; color: #1e3a8a; margin: 8px 0; overflow-x: auto; white-space: nowrap; }
+  .warn { color: #b45309; font-size: 12px; margin-top: 8px; line-height: 1.6; word-break: break-word; }
+  footer { text-align: center; color: #9ca3af; font-size: 12px; padding: 14px 0; }
+  @media (max-width: 820px) {
+    .col { flex: 1 1 100%; }
+    .field label { width: 104px; font-size: 12.5px; }
+    .kv { display: block; }
+    .kv span { display: block; }
+    .kv span:first-child { margin: 0 0 2px; }
+    .kv span:last-child { text-align: left; }
+  }
+  @media (max-width: 360px) { .field label { width: 100px; } .unit { width: 46px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg width="52" height="52" viewBox="0 0 1024 1024" style="border-radius:12px;flex:none">
+      <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#172e73"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+      <rect width="1024" height="1024" fill="url(#bg)"/>
+      <g transform="translate(512,500)" stroke="#ffffff" stroke-width="26" stroke-linecap="round" fill="none">
+        <path d="M -168 -228 L -212 -272 M 0 -296 L 0 -350 M 168 -228 L 212 -272"/>
+      </g>
+      <circle cx="512" cy="422" r="212" fill="#ffffff" opacity="0.10"/>
+      <circle cx="512" cy="422" r="212" fill="none" stroke="#ffffff" stroke-width="26"/>
+      <path d="M 356 442 C 386 362, 426 362, 456 442 S 526 522, 556 442 S 626 362, 656 442" fill="none" stroke="#93c5fd" stroke-width="14" opacity="0.55"/>
+      <path d="M 504 442 C 526 404, 556 404, 574 442 S 626 362, 656 442" fill="none" stroke="#fbbf24" stroke-width="20" stroke-linecap="round"/>
+      <rect x="428" y="630" width="168" height="112" rx="24" fill="#ffffff"/>
+      <g stroke="#1d4ed8" stroke-width="14" stroke-linecap="round"><path d="M 450 666 L 574 666 M 450 706 L 574 706"/></g>
+    </svg>
+    <div class="htext">
+      <h1>灯压校准</h1>
+      <p class="sub">白炽灯照度反演供电有效值电压 · 桌面预览</p>
+    </div>
+  </header>
+
+  <div class="banner">
+    本页复用 App 的 <code>common/photometry.js</code> 与 <code>common/lightSensor.js</code>，
+    用于无手机时验证算法与标定表。真机采集需在 HBuilderX 中运行 App；桌面端使用演示数据与手动录入。
+    表格行末的「删」移除单条记录。
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <div class="card">
+        <div class="sec">测量参数</div>
+        <div class="field"><label>基准电压 V0</label><input id="v0" type="number" step="0.1" value="220"><span class="unit">V</span></div>
+        <div class="field"><label>光通量指数 k</label><input id="k" type="number" step="0.05" value="3.4"><span class="unit">—</span></div>
+        <div class="field"><label>指数不确定度 Δk</label><input id="dk" type="number" step="0.05" value="0.4"><span class="unit">—</span></div>
+        <div class="field"><label>暗场照度 Ed</label><input id="dark" type="number" step="0.1" value="12"><span class="unit">lx</span></div>
+        <div class="field"><label>基准照度 E0</label><input id="e0" type="number" step="0.1" value="4200"><span class="unit">lx</span></div>
+        <p class="note">V0 以万用表实测为准。市电常在 215–230 V 波动，直接取 220 会引入约 3% 的系统偏差。</p>
+      </div>
+
+      <div class="card">
+        <div class="sec">刻度与模型</div>
+        <div class="field"><label>刻度类型</label>
+          <select id="scaleMode">
+            <option value="percent">百分比刻度</option>
+            <option value="volt">电压刻度</option>
+            <option value="raw">无量纲刻度</option>
+          </select><span class="unit">—</span>
+        </div>
+        <div class="field"><label>满刻度值</label><input id="scaleMax" type="number" step="1" value="100"><span class="unit">% / V</span></div>
+        <div class="field"><label>反演模型</label>
+          <select id="mode">
+            <option value="power">幂律模型 k=常数</option>
+            <option value="fit">实测拟合 k</option>
+            <option value="interp">标定点分段插值</option>
+          </select><span class="unit">—</span>
+        </div>
+        <div class="field"><label>标定点数</label><input id="ptCount" value="0" disabled><span class="unit">点</span></div>
+        <p class="note">基准点 (V0, E0) 自动计入。拟合需至少 2 点，插值需覆盖待测光强范围。</p>
+      </div>
+
+      <div class="card">
+        <div class="sec">手动补录</div>
+        <div class="field"><label>刻度值</label><input id="inScale" type="number" step="1" placeholder="例如 40"><span class="unit">—</span></div>
+        <div class="field"><label>照度读数</label><input id="inLux" type="number" step="0.1" placeholder="lx"><span class="unit">lx</span></div>
+        <div class="btnrow">
+          <button id="btnClear">清空结果</button>
+          <button id="btnAdd" class="primary">添加记录</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="sec">演示与导出</div>
+        <div class="kv"><span>演示模型</span><span>刻度标称线性，实际输出含零点偏移与弓形失真</span></div>
+        <div class="kv"><span>测量噪声</span><span>1.2% 相对噪声 · CV 约 1%</span></div>
+        <div class="kv"><span>采样通道</span><span>桌面演示 / 手动录入</span></div>
+        <div class="btnrow">
+          <button id="btnDemo">载入演示数据</button>
+          <button id="btnCsv" class="primary">导出 CSV</button>
+        </div>
+        <div class="warn" id="warnBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec">当前摘要</div>
+        <div class="big" id="bigV">-- <small>V rms</small></div>
+        <p class="note" id="bigNote">尚未载入数据</p>
+        <div class="kv"><span>记录点数</span><span id="sumN">0</span></div>
+        <div class="kv"><span>最大偏差</span><span id="sumMax">--</span></div>
+        <div class="kv"><span>平均偏差</span><span id="sumAvg">--</span></div>
+        <div class="kv"><span>拟合 k / R²</span><span id="sumFit">--</span></div>
+      </div>
+
+      <div class="card">
+        <div class="sec">操作约束</div>
+        <div class="kv"><span>热时间常数</span><span>40–100 ms，远大于 10 ms 半周期</span></div>
+        <div class="kv"><span>采样时长</span><span>不少于 2 s，CV &gt; 5% 判为不稳定</span></div>
+        <div class="kv"><span>定量通道</span><span>环境光传感器 / 手动录入</span></div>
+        <div class="kv"><span>摄像头</span><span>自动曝光抵消亮度变化，仅作留证</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec">刻度对照表</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>刻度</th><th>标称 V</th><th>净照度 lx</th><th>光强比</th><th>推算 Vrms</th><th>区间 V</th><th>偏差 V</th><th>CV</th><th></th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="emptyHint">尚无记录，点击「载入演示数据」查看完整链路</div>
+    <div class="chartwrap"><canvas id="chart"></canvas></div>
+    <div class="legend">
+      <span><i style="background:#1d4ed8"></i>推算 Vrms</span>
+      <span><i style="background:#c7d2fe"></i>刻度标称</span>
+    </div>
+  </div>
+
+  <details>
+    <summary>公式与误差来源</summary>
+    <p>灯丝温度跟随周期平均功率，对近似纯阻负载 P̄ ≈ Vrms² / R(T)。额定附近光通量经验关系 Φ / Φn = (Vrms / Vn)^k，k ≈ 3.4。固定几何下照度与光通量成正比，扣除暗场后：</p>
+    <div class="eq">Vx = V0 · ( (Ex − Ed) / (E0 − Ed) )^(1/k)</div>
+    <p>误差传播 δV / V ≈ (1/k) · (δe / e)。照度随机噪声 1–2% 只带来 0.3–0.6% 的电压误差；主要误差来自 k 在低压段漂移与光感光谱失配，k 取 3.0–3.8 时，光强比 0.1 处的电压差约 ±8%。</p>
+    <p>可控硅相位斩波下平均值与峰值都不对应发光，只有真有效值与平均功率等价，因此本方法反演的就是功率等效 RMS。3.4 仅在额定电压附近几％范围内严格成立，量程下段需用万用表取 2–4 个已知电压点拟合或做分段插值。</p>
+    <p>100 Hz 光脉动会与传感器积分时间混叠；环境光传感器上限常见 10 k–100 k lx，近距离正对灯丝会饱和，需加磨砂罩或拉远距离，并让基准与所有刻度共用同一衰减条件。</p>
+  </details>
+
+  <footer>220 V 市电带电作业需断电接线 · 灯泡表面高温</footer>
+</div>
+
+<!-- 以下两段由 tools/build_preview.js 从 common/*.js 注入，改动算法后重跑该脚本即可同步 -->
+<!-- BEGIN INJECT common/photometry.js -->
+<script>
+/*
+ * photometry.js
+ * 白炽灯照度 → 供电有效值电压的反演模型与标定算法。
+ *
+ * 模型：灯丝热时间常数远大于 10 ms 半周期，灯丝响应的是周期平均功率，
+ *       对近似纯阻负载 P = Vrms^2 / R(T)，因此斩波波形下决定亮度的是 RMS 而非平均值或峰值。
+ *       额定附近光通量经验关系 Phi ~ (Vrms/Vn)^3.4；固定几何下照度与光通量成正比。
+ *       扣除暗场后：Vx = V0 * ((Ex - Ed) / (E0 - Ed))^(1/k)
+ *
+ * 本文件为普通脚本，挂到 globalThis.Photometry；同时兼容 node 的 require。
+ * uni-app 侧用副作用导入 `import '@/common/photometry.js'` 后取全局对象，
+ * 桌面 preview.html 用 <script src> 直接引，file:// 下同样可用。
+ */
+;(function (root) {
+  'use strict'
+
+  var DEFAULT_K = 3.4
+  var DEFAULT_DK = 0.4
+  var DEFAULT_V0 = 220.0
+
+  function isNum(x) { return typeof x === 'number' && isFinite(x) }
+  function num(x, fallback) { return isNum(x) ? x : fallback }
+  function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)) }
+  function fmt(x, digits) {
+    if (!isNum(x)) return '--'
+    var d = isNum(digits) ? digits : 2
+    return x.toFixed(d)
+  }
+
+  /* 传感器原始读数扣暗场。允许负净照度存在，由上层判定无效。 */
+  function netIlluminance(raw, dark) {
+    if (!isNum(raw)) return NaN
+    return raw - num(dark, 0)
+  }
+
+  /* 一组采样的描述统计。cv 用于判断 100 Hz 光脉动与采样混叠。 */
+  function describe(samples) {
+    var a = (samples || []).filter(isNum)
+    var n = a.length
+    if (!n) return { n: 0, mean: NaN, sd: NaN, cv: NaN, min: NaN, max: NaN }
+    var sum = 0, i
+    for (i = 0; i < n; i++) sum += a[i]
+    var mean = sum / n
+    var sq = 0
+    for (i = 0; i < n; i++) sq += (a[i] - mean) * (a[i] - mean)
+    var sd = n > 1 ? Math.sqrt(sq / (n - 1)) : 0
+    return {
+      n: n,
+      mean: mean,
+      sd: sd,
+      cv: mean > 0 ? sd / mean : NaN,
+      min: Math.min.apply(null, a),
+      max: Math.max.apply(null, a)
+    }
+  }
+
+  /* ln(E) = a + k * ln(V) 的最小二乘拟合。points: [{v, e}]，e 为原始读数。 */
+  function fitLogLog(points, dark) {
+    var d = num(dark, 0)
+    var pts = (points || []).filter(function (p) {
+      return p && isNum(p.v) && p.v > 0 && isNum(p.e) && (p.e - d) > 0
+    }).map(function (p) {
+      return { x: Math.log(p.v), y: Math.log(p.e - d) }
+    })
+    var n = pts.length
+    if (n < 2) return null
+    var sx = 0, sy = 0, i
+    for (i = 0; i < n; i++) { sx += pts[i].x; sy += pts[i].y }
+    var mx = sx / n, my = sy / n
+    var sxx = 0, sxy = 0, syy = 0, r
+    for (i = 0; i < n; i++) {
+      sxx += (pts[i].x - mx) * (pts[i].x - mx)
+      sxy += (pts[i].x - mx) * (pts[i].y - my)
+      syy += (pts[i].y - my) * (pts[i].y - my)
+    }
+    if (sxx <= 0) return null
+    var k = sxy / sxx
+    var a = my - k * mx
+    var sse = 0
+    for (i = 0; i < n; i++) {
+      r = pts[i].y - (a + k * pts[i].x)
+      sse += r * r
+    }
+    var seK = n > 2 && sse > 0 ? Math.sqrt((sse / (n - 2)) / sxx) : NaN
+    return {
+      n: n,
+      k: k,
+      a: a,
+      r2: syy > 0 ? 1 - sse / syy : 1,
+      seK: seK,
+      maxResidualRatio: Math.exp(Math.sqrt(sse / n)),
+      valid: k > 0.5 && k < 12
+    }
+  }
+
+  /* 在 (ln E, ln V) 上按已知标定点分段线性插值，不假设单一指数。 */
+  function interpVoltage(points, eNet, dark) {
+    var d = num(dark, 0)
+    var pts = (points || []).filter(function (p) {
+      return p && isNum(p.v) && p.v > 0 && isNum(p.e) && (p.e - d) > 0
+    }).map(function (p) {
+      return { e: p.e - d, v: p.v }
+    }).sort(function (p, q) { return p.e - q.e })
+    if (pts.length < 2 || !isNum(eNet) || eNet <= 0) return null
+    var y = Math.log(eNet)
+    var xs = pts.map(function (p) { return Math.log(p.e) })
+    var vs = pts.map(function (p) { return Math.log(p.v) })
+    var i, extrapolated = false
+    if (y <= xs[0]) { i = 0; extrapolated = y < xs[0] }
+    else if (y >= xs[xs.length - 1]) { i = xs.length - 2; extrapolated = y > xs[xs.length - 1] }
+    else {
+      i = 0
+      while (i < xs.length - 2 && y > xs[i + 1]) i++
+    }
+    var slope = (vs[i + 1] - vs[i]) / (xs[i + 1] - xs[i])
+    return { v: Math.exp(vs[i] + slope * (y - xs[i])), extrapolated: extrapolated }
+  }
+
+  /*
+   * 单点反演。
+   * cfg: { v0, e0, dark, k, dk, mode, points }
+   *      mode: 'power' | 'fit' | 'interp'
+   * e: 传感器原始读数（内部统一扣暗场）
+   */
+  function estimate(cfg, e) {
+    var c = cfg || {}
+    var v0 = num(c.v0, DEFAULT_V0)
+    var e0 = num(c.e0, NaN)
+    var dark = num(c.dark, 0)
+    var k = num(c.k, DEFAULT_K)
+    var dk = Math.abs(num(c.dk, DEFAULT_DK))
+    var e0n = netIlluminance(e0, dark)
+    var en = netIlluminance(e, dark)
+    var out = {
+      e: e,
+      eNet: en,
+      ratio: (isNum(en) && isNum(e0n) && e0n > 0) ? en / e0n : NaN,
+      v: NaN,
+      low: NaN,
+      high: NaN,
+      mode: c.mode || 'power',
+      kUsed: k,
+      warnings: []
+    }
+    if (!(e0n > 0)) {
+      out.warnings.push('基准净照度无效')
+      return out
+    }
+    if (!(en > 0)) {
+      out.warnings.push('净照度不高于暗场')
+      return out
+    }
+    if (dark > 0 && dark / e0 > 0.1) out.warnings.push('暗场占基准读数 ' + fmt(dark / e0 * 100, 1) + '%')
+    if (out.ratio > 1.05) out.warnings.push('高于基准光强，检查位置与市电波动')
+
+    var fit = null
+    if (out.mode === 'fit' || out.mode === 'interp') {
+      fit = fitLogLog(c.points, dark)
+    }
+    if (out.mode === 'interp') {
+      var r = interpVoltage(c.points, en, dark)
+      if (r) {
+        out.v = r.v
+        out.interpExtrapolated = r.extrapolated
+        if (r.extrapolated) out.warnings.push('超出标定点范围，结果为外推')
+        var rel = 1 / (fit && fit.valid ? fit.k : k)
+        out.low = out.v * (1 - rel * 0.03)
+        out.high = out.v * (1 + rel * 0.03)
+        return out
+      }
+      out.mode = 'power'
+      out.warnings.push('标定点不足，已退回幂律模型')
+    }
+    if (out.mode === 'fit' && fit && fit.valid) {
+      k = fit.k
+      out.kUsed = k
+      out.fit = { n: fit.n, r2: fit.r2, seK: fit.seK, maxResidualRatio: fit.maxResidualRatio }
+      dk = isNum(fit.seK) && fit.seK > 0 ? Math.max(0.05, 1.96 * fit.seK) : dk
+    } else if (out.mode === 'fit') {
+      out.mode = 'power'
+      out.warnings.push('拟合不可用，已退回幂律模型')
+    }
+    out.v = v0 * Math.pow(out.ratio, 1 / k)
+    /* k 的不确定度传播：r<1 时 k 越大推算电压越高 */
+    var lo = v0 * Math.pow(out.ratio, 1 / Math.max(0.5, k - dk))
+    var hi = v0 * Math.pow(out.ratio, 1 / (k + dk))
+    out.low = Math.min(lo, hi)
+    out.high = Math.max(lo, hi)
+    out.kLow = k - dk
+    out.kHigh = k + dk
+    if (out.mode === 'power' && out.ratio < 0.02) out.warnings.push('光强比低于 0.02，单一幂律外推，建议补标定点')
+    return out
+  }
+
+  /* 刻度盘标称电压。scaleMode: 'volt' | 'percent' | 'raw' */
+  function nominalVoltage(cfg, scale) {
+    var c = cfg || {}
+    if (!isNum(scale)) return NaN
+    if (c.scaleMode === 'volt') return scale
+    if (c.scaleMode === 'percent') {
+      var max = num(c.scaleMax, 100)
+      if (!(max > 0)) return NaN
+      return num(c.v0, DEFAULT_V0) * scale / max
+    }
+    return NaN
+  }
+
+  /*
+   * 汇总表。rows: [{ scale, e, cv, saturated, note }]
+   */
+  function buildTable(cfg, rows) {
+    return (rows || []).map(function (row) {
+      var est = estimate(cfg, row.e)
+      var nominal = nominalVoltage(cfg, row.scale)
+      var t = {
+        scale: row.scale,
+        e: row.e,
+        cv: row.cv,
+        saturated: !!row.saturated,
+        note: row.note || '',
+        eNet: est.eNet,
+        ratio: est.ratio,
+        v: est.v,
+        low: est.low,
+        high: est.high,
+        nominal: nominal,
+        delta: (isNum(est.v) && isNum(nominal)) ? est.v - nominal : NaN,
+        mode: est.mode,
+        kUsed: est.kUsed,
+        warnings: est.warnings.slice()
+      }
+      if (t.saturated) t.warnings.push('读数接近传感器上限')
+      if (isNum(t.cv) && t.cv > 0.05) t.warnings.push('采样变异系数 ' + fmt(t.cv * 100, 1) + '%，检查频闪混叠')
+      return t
+    })
+  }
+
+  function toCSV(rows) {
+    var head = ['刻度', '标称电压(V)', '原始照度', '净照度', '光强比', '推算Vrms(V)', '下限(V)', '上限(V)', '偏差(V)', '采样CV', '模型', '提示']
+    var quote = function (s) {
+      var v = s === null || s === undefined ? '' : String(s)
+      if (!isNum(s) && isNaN(Number(s)) === false && typeof s === 'number') v = String(s)
+      return '"' + v.replace(/"/g, '""') + '"'
+    }
+    var lines = [head.map(quote).join(',')]
+    ;(rows || []).forEach(function (t) {
+      lines.push([
+        t.scale,
+        fmt(t.nominal, 2),
+        fmt(t.e, 3),
+        fmt(t.eNet, 3),
+        fmt(t.ratio, 6),
+        fmt(t.v, 2),
+        fmt(t.low, 2),
+        fmt(t.high, 2),
+        fmt(t.delta, 2),
+        isNum(t.cv) ? fmt(t.cv, 5) : '',
+        t.mode,
+        t.warnings.join(' / ')
+      ].map(quote).join(','))
+    })
+    return '\uFEFF' + lines.join('\r\n')
+  }
+
+  /*
+   * 演示数据：假定刻度盘标称线性、实际输出偏高的非线性响应，
+   * 叠加 1.2% 高斯噪声，用来验证反演与表格链路。
+   */
+  function simulate(cfg, scales) {
+    var c = cfg || {}
+    var v0 = num(c.v0, DEFAULT_V0)
+    var e0 = num(c.e0, 4200)
+    var dark = num(c.dark, 12)
+    var k = num(c.k, DEFAULT_K)
+    var max = num(c.scaleMax, 100)
+    var list = scales || [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+    var seed = 20261112
+    function rnd() {
+      seed = (seed * 1664525 + 1013904223) % 4294967296
+      return seed / 4294967296
+    }
+    function gauss() {
+      return Math.sqrt(-2 * Math.log(Math.max(1e-9, rnd()))) * Math.cos(2 * Math.PI * rnd())
+    }
+    return list.map(function (s) {
+      var fraction = clamp(s / max, 0, 1)
+      /* 真实输出：存在零点偏移与弓形失真 */
+      var trueV = v0 * (0.045 + 0.955 * Math.pow(fraction, 1.32))
+      var e = dark + (e0 - dark) * Math.pow(trueV / v0, k) * (1 + 0.012 * gauss())
+      return { scale: s, e: e, cv: 0.008 + 0.004 * rnd(), saturated: false, trueV: trueV }
+    })
+  }
+
+  var api = {
+    DEFAULT_K: DEFAULT_K,
+    DEFAULT_DK: DEFAULT_DK,
+    DEFAULT_V0: DEFAULT_V0,
+    netIlluminance: netIlluminance,
+    describe: describe,
+    fitLogLog: fitLogLog,
+    interpVoltage: interpVoltage,
+    estimate: estimate,
+    nominalVoltage: nominalVoltage,
+    buildTable: buildTable,
+    toCSV: toCSV,
+    simulate: simulate,
+    fmt: fmt
+  }
+  root.Photometry = api
+  if (typeof module === 'object' && module.exports) module.exports = api
+})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this)
+
+</script>
+<!-- END INJECT -->
+<!-- BEGIN INJECT common/lightSensor.js -->
+<script>
+/*
+ * lightSensor.js
+ * 照度采集适配层。统一输出 { value, raw, t }，value 一律为线性照度量纲。
+ *
+ * 通道优先级：
+ *   als5    5+ App 通过 Native.js 读 android.hardware.Sensor TYPE_LIGHT，标准基座即可运行，线性、无自动曝光。
+ *   alsWeb  W3C Generic Sensor 的 AmbientLightSensor，需安全上下文，多数 WebView 不提供。
+ *   manual  手动录入外部照度计读数（任何设备可用，作为兜底基准）。
+ *   gray    手动录入 0-255 灰度，按 gamma 2.2 线性化；仅在曝光锁定时有意义。
+ *   demo    内置演示数据，无设备时验证流程。
+ *
+ * 摄像头不作为定量通道：自动曝光会抵消亮度变化，JPEG gamma / HDR / 色调曲线非线性，
+ * 短快门还会与 100 Hz 光脉动混叠。摄像头仅用于现场留证，说明见「原理与操作规范」页。
+ *
+ * 本文件为普通脚本，挂到 globalThis.LightSensorHub，兼容 node require。
+ */
+;(function (root) {
+  'use strict'
+
+  var P = root.Photometry
+  if (!P && typeof require === 'function') {
+    try { P = require('./photometry.js') } catch (e) { P = null }
+  }
+  var describe = P ? P.describe : function () { return { n: 0, mean: NaN, cv: NaN } }
+
+  function hasPlus() {
+    try {
+      return typeof plus !== 'undefined' && !!plus.android &&
+        typeof plus.android.runtimeMainActivity === 'function' &&
+        typeof plus.android.implements === 'function'
+    } catch (e) { return false }
+  }
+  function hasWebALS() {
+    try { return typeof window !== 'undefined' && !!(window.AmbientLightSensor || window.LightSensor) } catch (e) { return false }
+  }
+  function now() { return Date.now() }
+
+  function probe() {
+    return [
+      {
+        id: 'als5', name: '环境光传感器 · 5+ 原生', unit: 'lx', linear: true,
+        available: hasPlus(), streaming: true,
+        note: 'Android TYPE_LIGHT，直接输出线性照度，标准基座可用'
+      },
+      {
+        id: 'alsWeb', name: '环境光传感器 · Web', unit: 'lx', linear: true,
+        available: hasWebALS(), streaming: true,
+        note: '需 HTTPS 或 localhost，多数系统 WebView 不提供'
+      },
+      {
+        id: 'manual', name: '手动录入照度', unit: 'lx', linear: true,
+        available: true, streaming: false,
+        note: '外部照度计或其他设备读数，任何环境可用'
+      },
+      {
+        id: 'gray', name: '手动录入灰度', unit: '0-255', linear: false,
+        available: true, streaming: false,
+        note: '按 gamma 2.2 线性化，仅在曝光锁定时有效'
+      },
+      {
+        id: 'demo', name: '演示数据', unit: 'lx', linear: true,
+        available: true, streaming: true,
+        note: '内置光源模型，无设备时验证流程'
+      }
+    ]
+  }
+
+  /* 摄像头画面灰度 → 相对线性照度。仅用于手动录入的灰度通道。 */
+  function linearizeGray(gray, gamma) {
+    var g = typeof gamma === 'number' && gamma > 0 ? gamma : 2.2
+    if (typeof gray !== 'number' || !isFinite(gray)) return NaN
+    return Math.pow(Math.min(255, Math.max(0, gray)) / 255, g)
+  }
+
+  /* 从 SensorEvent 里取 values[0]，Native.js 不同版本暴露方式不一致，逐一尝试。 */
+  function readSensorEvent(event) {
+    var arr = null, i
+    var tries = [
+      function () { return plus.android.getAttribute(event, 'values') },
+      function () { return event.values },
+      function () { return plus.android.invoke(event, 'values') },
+      function () { return plus.android.getAttribute(event, 'getValues') }
+    ]
+    for (i = 0; i < tries.length; i++) {
+      try { var r = tries[i](); if (r) { arr = r; break } } catch (e) { /* 换下一种 */ }
+    }
+    if (!arr) return NaN
+    var v
+    try { v = arr[0] } catch (e) { v = undefined }
+    if (typeof v !== 'number') {
+      try { v = plus.android.invoke(arr, 'get', 0) } catch (e) { v = undefined }
+    }
+    if (typeof v !== 'number') {
+      try { v = Number(plus.android.getAttribute(arr, '0')) } catch (e) { v = undefined }
+    }
+    v = Number(v)
+    return isFinite(v) ? v : NaN
+  }
+
+  /* Android 常量：TYPE_LIGHT = 5，SENSOR_DELAY_GAME = 1。避免依赖静态字段反射。 */
+  function openNativeALS(onSample, onError) {
+    if (!hasPlus()) { onError(new Error('当前不是 5+ App 运行环境')); return null }
+    var sm = null, listener = null, sensor = null, maximumRange = NaN
+    try {
+      var main = plus.android.runtimeMainActivity()
+      sm = main.getSystemService('sensor')
+      if (!sm) throw new Error('SensorManager 不可用')
+      sensor = sm.getDefaultSensor(5)
+      if (!sensor) throw new Error('设备没有环境光传感器')
+      try { maximumRange = Number(sensor.getMaximumRange()) } catch (e) { maximumRange = NaN }
+      listener = plus.android.implements('android.hardware.SensorEventListener', {
+        onSensorChanged: function (event) {
+          var lux = readSensorEvent(event)
+          if (isFinite(lux) && lux >= 0) onSample({ value: lux, raw: lux, t: now() })
+        },
+        onAccuracyChanged: function (s, accuracy) { /* 精度变化不中断采样 */ }
+      })
+      var ok = sm.registerListener(listener, sensor, 1)
+      if (ok === false) throw new Error('registerListener 返回 false')
+      return {
+        maximumRange: maximumRange,
+        stop: function () {
+          try { sm.unregisterListener(listener) } catch (e) { /* 已注销 */ }
+        }
+      }
+    } catch (e) {
+      onError(e)
+      return null
+    }
+  }
+
+  function openWebALS(onSample, onError) {
+    try {
+      var Ctor = window.AmbientLightSensor || window.LightSensor
+      var s = new Ctor({ frequency: 20 })
+      var emit = function () {
+        var lux = Number(s.illuminance)
+        if (isFinite(lux) && lux >= 0) onSample({ value: lux, raw: lux, t: now() })
+      }
+      s.addEventListener('reading', emit)
+      s.addEventListener('error', function (ev) { onError(new Error('Web ALS: ' + (ev && ev.error ? ev.error.name : 'unknown'))) })
+      s.start()
+      return { maximumRange: NaN, stop: function () { try { s.stop() } catch (e) {} } }
+    } catch (e) {
+      onError(e)
+      return null
+    }
+  }
+
+  function openDemo(onSample, onError, opts) {
+    var target = typeof opts.demoTarget === 'number' ? opts.demoTarget : 4200
+    var amp = typeof opts.demoRipple === 'number' ? opts.demoRipple : 0.018
+    var seed = 97531
+    function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 }
+    var timer = setInterval(function () {
+      /* 叠加 100 Hz 脉动经有限积分后的残余抖动 + 读出噪声 */
+      var v = target * (1 + amp * (rnd() - 0.5) + 0.004 * Math.sin(now() / 37))
+      onSample({ value: v, raw: v, t: now() })
+    }, 25)
+    return { maximumRange: 100000, stop: function () { clearInterval(timer) } }
+  }
+
+  /*
+   * 打开采样通道。
+   * handlers: { onSample(item), onError(Error) }
+   * opts:     { demoTarget, demoRipple, gamma }
+   * 返回 { stop, push, info }；push 供非流式通道提交数值，流式通道忽略。
+   */
+  function open(channel, handlers, opts) {
+    var h = handlers || {}
+    var o = opts || {}
+    var onSample = typeof h.onSample === 'function' ? h.onSample : function () {}
+    var onError = typeof h.onError === 'function' ? h.onError : function () {}
+    var info = { channel: channel, maximumRange: NaN, startedAt: now() }
+    var impl = null
+
+    function push(raw) {
+      var v = Number(raw)
+      if (!isFinite(v)) { onError(new Error('录入值无效')); return }
+      if (channel === 'gray') v = linearizeGray(v, o.gamma)
+      onSample({ value: v, raw: Number(raw), t: now() })
+    }
+
+    if (channel === 'als5') impl = openNativeALS(onSample, onError)
+    else if (channel === 'alsWeb') impl = openWebALS(onSample, onError)
+    else if (channel === 'demo') impl = openDemo(onSample, onError, o)
+    else if (channel === 'manual' || channel === 'gray') impl = { stop: function () {} }
+    else { onError(new Error('未知采样通道: ' + channel)); impl = { stop: function () {} } }
+
+    if (impl && isFinite(impl.maximumRange)) info.maximumRange = impl.maximumRange
+    return {
+      info: info,
+      push: push,
+      stop: function () { if (impl && impl.stop) impl.stop() }
+    }
+  }
+
+  /* 采样批次统计。ceiling 由传感器量程或用户设置给出，用于饱和判定。 */
+  function analyze(samples, opts) {
+    var o = opts || {}
+    var values = (samples || []).map(function (s) { return s && s.value }).filter(function (v) {
+      return typeof v === 'number' && isFinite(v)
+    })
+    var st = describe(values)
+    var ceiling = typeof o.ceiling === 'number' && o.ceiling > 0 ? o.ceiling : NaN
+    var saturated = isFinite(ceiling) && st.max >= ceiling * 0.95
+    return {
+      n: st.n,
+      mean: st.mean,
+      sd: st.sd,
+      cv: st.cv,
+      min: st.min,
+      max: st.max,
+      ceiling: ceiling,
+      saturated: saturated,
+      channel: o.channel || '',
+      unit: o.unit || 'lx'
+    }
+  }
+
+  var api = {
+    probe: probe,
+    open: open,
+    analyze: analyze,
+    linearizeGray: linearizeGray,
+    hasPlus: hasPlus,
+    hasWebALS: hasWebALS
+  }
+  root.LightSensorHub = api
+  if (typeof module === 'object' && module.exports) module.exports = api
+})(typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : this)
+
+</script>
+<!-- END INJECT -->
+<script>
+(function () {
+  'use strict'
+  var P = window.Photometry
+  var $ = function (id) { return document.getElementById(id) }
+  var state = { rows: [], points: [] }
+
+  function cfg() {
+    var pts = [{ v: Number($('v0').value), e: Number($('e0').value) }].concat(state.points)
+    return {
+      v0: Number($('v0').value) || 220,
+      e0: Number($('e0').value) || NaN,
+      dark: Number($('dark').value) || 0,
+      k: Number($('k').value) || 3.4,
+      dk: Math.abs(Number($('dk').value)) || 0,
+      mode: $('mode').value,
+      points: pts,
+      scaleMode: $('scaleMode').value,
+      scaleMax: Number($('scaleMax').value) || 100
+    }
+  }
+
+  function table() { return P.buildTable(cfg(), state.rows) }
+
+  function render() {
+    var t = table()
+    var body = $('tbody')
+    body.innerHTML = ''
+    t.forEach(function (r, idx) {
+      var tr = document.createElement('tr')
+      var cells = [
+        P.fmt(r.scale, 0), P.fmt(r.nominal, 1), P.fmt(r.eNet, 1),
+        P.fmt(r.ratio, 4), P.fmt(r.v, 2),
+        P.fmt(r.low, 1) + ' – ' + P.fmt(r.high, 1),
+        P.fmt(r.delta, 2), isFinite(r.cv) ? P.fmt(r.cv, 4) : '--'
+      ]
+      cells.forEach(function (v, i) {
+        var td = document.createElement('td')
+        td.textContent = v
+        if (i === 4) td.className = 'strong'
+        tr.appendChild(td)
+      })
+      var delTd = document.createElement('td')
+      delTd.className = 'del'
+      delTd.innerHTML = '<button type="button" data-i="' + idx + '">删</button>'
+      tr.appendChild(delTd)
+      body.appendChild(tr)
+    })
+    $('emptyHint').style.display = t.length ? 'none' : 'block'
+    $('ptCount').value = cfg().points.length
+    $('sumN').textContent = String(t.length)
+
+    var valid = t.filter(function (r) { return isFinite(r.v) && isFinite(r.delta) })
+    if (valid.length) {
+      var last = valid[valid.length - 1]
+      $('bigV').innerHTML = P.fmt(last.v, 2) + ' <small>V rms · 刻度 ' + P.fmt(last.scale, 0) + '</small>'
+      $('bigNote').textContent = '标称 ' + P.fmt(last.nominal, 2) + ' V，偏差 ' + P.fmt(last.delta, 2) +
+        ' V；指数区间对应 ' + P.fmt(last.low, 2) + ' – ' + P.fmt(last.high, 2) + ' V'
+      var ds = valid.map(function (r) { return Math.abs(r.delta) })
+      $('sumMax').textContent = P.fmt(Math.max.apply(null, ds), 2) + ' V'
+      $('sumAvg').textContent = P.fmt(valid.reduce(function (a, r) { return a + r.delta }, 0) / valid.length, 2) + ' V'
+    } else {
+      $('bigV').innerHTML = '-- <small>V rms</small>'
+      $('bigNote').textContent = '尚未载入数据'
+      $('sumMax').textContent = '--'
+      $('sumAvg').textContent = '--'
+    }
+    var fit = P.fitLogLog(cfg().points, Number($('dark').value) || 0)
+    $('sumFit').textContent = fit ? P.fmt(fit.k, 3) + ' / ' + P.fmt(fit.r2, 4) : '--'
+
+    var warns = []
+    t.forEach(function (r) { warns = warns.concat(r.warnings) })
+    $('warnBox').textContent = warns.length ? warns.filter(function (w, i, a) { return a.indexOf(w) === i }).join(' · ') : ''
+    drawChart(t)
+  }
+
+  function drawChart(t) {
+    var cvs = $('chart')
+    var wrap = cvs.parentNode
+    var W = Math.max(260, Math.floor((wrap && wrap.clientWidth) || 900))
+    var H = W < 440 ? 210 : 280
+    var L = 44, R = 14, T = 12, B = 28
+    var dpr = window.devicePixelRatio || 1
+    cvs.width = Math.round(W * dpr)
+    cvs.height = Math.round(H * dpr)
+    cvs.style.height = H + 'px'
+    var ctx = cvs.getContext('2d')
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    var pw = W - L - R, ph = H - T - B
+    var v0 = Number($('v0').value) || 220
+    var smax = Number($('scaleMax').value) > 0 ? Number($('scaleMax').value) : 100
+    var scaleMode = $('scaleMode').value
+    var vmax = Math.max(50, v0, scaleMode === 'volt' ? smax : 0) * 1.05
+    var X = function (s) { return L + pw * Math.min(1, Math.max(0, s / smax)) }
+    var Y = function (v) { return T + ph * (1 - v / vmax) }
+    /* 标称曲线：电压刻度就是刻度值本身，百分比/无量纲按满刻度线性换算 */
+    var nominalAt = function (s) {
+      if (scaleMode === 'volt') return s
+      if (scaleMode === 'percent') return v0 * s / smax
+      return NaN
+    }
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H)
+    ctx.strokeStyle = '#e9ebef'; ctx.lineWidth = 1
+    ctx.font = '10px sans-serif'; ctx.fillStyle = '#9ca3af'
+    for (var i = 0; i <= 4; i++) {
+      var y = T + ph * i / 4
+      ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke()
+      ctx.fillText(String(Math.round(vmax * (1 - i / 4))), 6, y + 3)
+    }
+    if (scaleMode !== 'raw') {
+      ctx.strokeStyle = '#c7d2fe'; ctx.lineWidth = 2
+      if (ctx.setLineDash) ctx.setLineDash([6, 5])
+      ctx.beginPath(); ctx.moveTo(X(0), Y(nominalAt(0))); ctx.lineTo(X(smax), Y(nominalAt(smax))); ctx.stroke()
+      if (ctx.setLineDash) ctx.setLineDash([])
+    }
+    var pts = t.filter(function (r) { return isFinite(r.v) }).slice().sort(function (a, b) { return a.scale - b.scale })
+    if (pts.length > 1) {
+      ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 2
+      ctx.beginPath()
+      pts.forEach(function (r, i) { if (i === 0) ctx.moveTo(X(r.scale), Y(r.v)); else ctx.lineTo(X(r.scale), Y(r.v)) })
+      ctx.stroke()
+    }
+    ctx.fillStyle = '#1d4ed8'
+    pts.forEach(function (r) { ctx.beginPath(); ctx.arc(X(r.scale), Y(r.v), 3.2, 0, 2 * Math.PI); ctx.fill() })
+    ctx.fillStyle = '#9ca3af'; ctx.font = '10px sans-serif'
+    ctx.fillText('0', L - 3, H - 9)
+    ctx.fillText(String(smax), W - R - 18, H - 9)
+    ctx.fillText('刻度', W / 2 - 10, H - 9)
+    if (!pts.length) { ctx.fillText('尚无测量点', L + 12, T + ph / 2) }
+  }
+
+  $('btnDemo').addEventListener('click', function () {
+    var c = cfg()
+    var rows = P.simulate(c)
+    state.rows = rows.map(function (r) { return { scale: r.scale, e: r.e, cv: r.cv, saturated: false } })
+    /* 演示用：以三个模拟真实电压作为万用表已知点，展示拟合与插值模式 */
+    state.points = [100, 150, 200].map(function (v) {
+      return { v: v, e: c.dark + (c.e0 - c.dark) * Math.pow(v / c.v0, c.k) }
+    })
+    $('mode').value = 'fit'
+    render()
+  })
+
+  $('btnAdd').addEventListener('click', function () {
+    var s = parseFloat($('inScale').value), e = parseFloat($('inLux').value)
+    if (!isFinite(s) || !isFinite(e) || e <= 0) { $('warnBox').textContent = '刻度与照度需为有效数值'; return }
+    state.rows.push({ scale: s, e: e, cv: NaN, saturated: false })
+    $('inScale').value = ''; $('inLux').value = ''
+    render()
+  })
+
+  $('btnClear').addEventListener('click', function () {
+    state.rows = []; state.points = []
+    render()
+  })
+
+  $('btnCsv').addEventListener('click', function () {
+    if (!state.rows.length) { $('warnBox').textContent = '尚无记录，先载入演示数据或补录'; return }
+    var d = new Date()
+    var pad = function (n) { return n < 10 ? '0' + n : '' + n }
+    var stamp = '' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes())
+    var csv = P.toCSV(table())
+    var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+    var a = document.createElement('a')
+    a.href = url; a.download = 'lampvolt_' + stamp + '.csv'
+    document.body.appendChild(a); a.click(); document.body.removeChild(a)
+    setTimeout(function () { URL.revokeObjectURL(url) }, 1000)
+  })
+
+  /* 输入防抖：逐字符重绘会让表格闪烁，中间态还会短暂出现 NaN */
+  var inputTimer = null
+  function scheduleRender() {
+    if (inputTimer) clearTimeout(inputTimer)
+    inputTimer = setTimeout(function () { inputTimer = null; render() }, 180)
+  }
+  ;['v0', 'k', 'dk', 'dark', 'e0', 'scaleMax'].forEach(function (id) {
+    $(id).addEventListener('input', scheduleRender)
+    $(id).addEventListener('change', scheduleRender)
+  })
+  ;['scaleMode', 'mode'].forEach(function (id) { $(id).addEventListener('change', render) })
+
+  /* 行删除走事件委托，避免每行重复绑定 */
+  $('tbody').addEventListener('click', function (ev) {
+    var el = ev.target
+    if (!el || el.tagName !== 'BUTTON') return
+    var i = Number(el.getAttribute('data-i'))
+    if (i >= 0 && i < state.rows.length) { state.rows.splice(i, 1); render() }
+  })
+
+  /* 视口变化时按新宽度重绘图表 */
+  var resizeTimer = null
+  window.addEventListener('resize', function () {
+    if (resizeTimer) clearTimeout(resizeTimer)
+    resizeTimer = setTimeout(function () { resizeTimer = null; render() }, 200)
+  })
+
+  render()
+  $('btnDemo').click()
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>46-主控板首次上电检查单</title>
+<style>
+@page { size: A4 portrait; margin: 8mm; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 194mm;
+  margin: 0 auto;
+  font-family: "Microsoft YaHei", "PingFang SC", "SimHei", "SimSun", sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #000;
+  background: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+/* ---- 标题条 ---- */
+.hdr { border: 2px solid #000; padding: 1.8mm 2.5mm 1.6mm; }
+.hdr .row1 { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; }
+.hdr h1 { font-size: 20px; font-weight: bold; letter-spacing: 0.5mm; white-space: nowrap; }
+.hdr .proj { font-size: 13px; font-weight: bold; white-space: nowrap; }
+.hdr .row2 { margin-top: 1.6mm; font-size: 12.5px; font-weight: bold; }
+.wl { display: inline-block; min-width: 20mm; border-bottom: 1px solid #000; height: 4.6mm; vertical-align: bottom; margin: 0 1.2mm 0 0.8mm; }
+.wl.short { min-width: 15mm; }
+/* ---- 红线条 ---- */
+.redline { border: 1.5px solid #000; border-top: 0; background: #eee; padding: 1.2mm 2.5mm; font-weight: bold; }
+/* ---- 双栏 ---- */
+.cols { display: flex; gap: 3mm; margin-top: 2.2mm; align-items: stretch; }
+.cols, .faq, table tr { break-inside: avoid; }
+.colL { width: 66mm; flex: none; display: flex; flex-direction: column; }
+.colR { flex: 1; min-width: 0; }
+h2 { font-size: 16px; font-weight: bold; background: #eee; border: 1.5px solid #000; border-bottom-width: 2px; padding: 0.9mm 1.8mm; }
+h2 .h2s { display: block; font-size: 10.5px; font-weight: normal; letter-spacing: 0; line-height: 1.35; }
+/* ---- 静态检查 ---- */
+.stat { border: 1.5px solid #000; border-top: 0; flex: 1; }
+.it { display: flex; gap: 1.6mm; padding: 1.15mm 1.6mm; border-bottom: 1px solid #000; align-items: flex-start; }
+.it:last-child { border-bottom: 0; }
+.cb { flex: none; width: 4.2mm; height: 4.2mm; border: 1.2px solid #000; margin-top: 0.35mm; }
+.it .no { flex: none; font-weight: bold; }
+/* ---- 记录表 ---- */
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+col.c1 { width: 24mm; } col.c3 { width: 21mm; } col.c4 { width: 8.5mm; }
+th, td { border: 1px solid #000; padding: 1mm 1.3mm; font-size: 12px; vertical-align: top; text-align: left; word-wrap: break-word; }
+th { background: #eee; text-align: center; font-weight: bold; padding: 1.2mm 1mm; }
+td { height: 11.5mm; }
+td.step { font-weight: bold; }
+td.tick { text-align: center; }
+.tblnote { border: 1px solid #000; border-top: 0; padding: 1mm 1.6mm; font-size: 10.5px; }
+/* ---- 速查 ---- */
+h2.faqh { margin-top: 2.2mm; }
+.faq { display: grid; grid-template-columns: 1fr 1fr; border: 1.5px solid #000; border-top: 0; }
+.q { padding: 1.15mm 1.8mm; border-bottom: 1px solid #000; border-right: 1px solid #000; }
+.q:nth-child(even) { border-right: 0; }
+.q:nth-last-child(-n+2) { border-bottom: 0; }
+.q.cut { background: #eee; }
+.q b { font-weight: bold; }
+/* ---- 页脚 ---- */
+.ftr { margin-top: 2.2mm; border-top: 1.5px solid #000; padding-top: 1mm; font-size: 10.5px; }
+@media print { body { width: auto; } }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="row1">
+    <h1>主控板首次上电检查单</h1>
+    <div class="proj">项目：太阳能电动车电控</div>
+  </div>
+  <div class="row2">
+    日期：<span class="wl"></span>人名：<span class="wl"></span>板号：<span class="wl short"></span>（每步当天填，实测照抄、不许凭印象）
+  </div>
+</div>
+
+<div class="redline">红线：下方速查①–④任一出现 → 立即拔 J1 断电转排查，不许「再上一次看看」。除按按钮外一切插拔均在断电态；开机＝先接线后开电源输出，关机＝先关输出后拔线（XT30 带电插拔打火）。</div>
+
+<div class="cols">
+  <!-- 左栏：静态检查 -->
+  <div class="colL">
+    <h2>上电前静态检查<span class="h2s">第 1 步·不供电·核心板不插（42 号 §3）｜出口：通的全通、不通的全不通、三轨阻值爬升至 kΩ 级稳定</span></h2>
+    <div class="stat">
+      <div class="it"><span class="cb"></span><span class="no">1.</span><span>前置：万用表蜂鸣档＋电阻档就位；模块插拔前手摸桌面金属放电</span></div>
+      <div class="it"><span class="cb"></span><span class="no">2.</span><span>VBAT 网全通：J1.1↔C5+↔C1/C2↔U4.2/3↔EN↔J7.1↔D2.K 逐点蜂鸣响</span></div>
+      <div class="it"><span class="cb"></span><span class="no">3.</span><span>GND 网全通：从 J1.2 出发扫 22 个成员全响（U1–U5、Q1/Q2、C1–C7 地端、R2/R5/R6、J8.4、J9.5）</span></div>
+      <div class="it"><span class="cb"></span><span class="no">4.</span><span>5V 网全通：U4.7/8↔C3/C4↔U5.3↔U3.1↔R1.1↔R8.1↔U1.5V</span></div>
+      <div class="it"><span class="cb"></span><span class="no">5.</span><span>3V3 网全通：U5.2↔C6/C7↔U2.3V3↔SW1.1↔J8.3↔J9.4</span></div>
+      <div class="it"><span class="cb"></span><span class="no">6.</span><span>各轨对地呈充电特性（黑笔接 GND，红笔量 VBAT/5V/3V3）：阻值爬升至 kΩ 级以上稳定；恒 0Ω＝短路、恒几十Ω＝隐患——查明不许上电</span></div>
+      <div class="it"><span class="cb"></span><span class="no">7.</span><span>VBAT↔5V 不通（持续长鸣＝U4 装反/击穿嫌疑）；5V↔3V3 不通（直通＝AMS1117 装反/假货）</span></div>
+      <div class="it"><span class="cb"></span><span class="no">8.</span><span>VBAT↔GND、3V3↔GND 电阻档不通（同充电爬升特性）</span></div>
+      <div class="it"><span class="cb"></span><span class="no">9.</span><span>3V3↔BTN：SW1 松开不通、按住通；信号网抽测：U4↔L1、PB0↔R7.1、PA13↔J8.1、PA2↔U3.3、PA8↔J9.1</span></div>
+      <div class="it"><span class="cb"></span><span class="no">10.</span><span>每轮量完、动板/插拔前：表笔跨 C5 放电数秒（超级电容组不适用此条）</span></div>
+    </div>
+  </div>
+
+  <!-- 右栏：分步上电记录 -->
+  <div class="colR">
+    <h2>分步上电记录<span class="h2s">第 0→2→3→4 步按序执行不许跳步（第 1 步静态见左栏）；限流与电流口径均为 42 号起始建议值，实测后回填</span></h2>
+    <table>
+      <colgroup><col class="c1"><col><col class="c3"><col class="c4"></colgroup>
+      <tr><th>步骤</th><th>预期值（出处 42 号）</th><th>实测值</th><th>✓</th></tr>
+      <tr><td class="step">0 核心板独立上电（不插底板，USB/ST-Link 供电）</td><td>电源灯亮；3V3 引出脚＝3.3V；SWD 识别＋烧录成功＝出口</td><td></td><td class="tick"></td></tr>
+      <tr><td class="step">2 首次上电 3.0V（插核心板，限流 100mA）</td><td>静态电流约 45mA；LED 闪 2 下＋再闪 5 下（RC522 未插＝预期）</td><td></td><td class="tick"></td></tr>
+      <tr><td class="step">2 复测 5.0V（限流 100mA）</td><td>5V＝5.00V±3%；底板 3.3V±0.1V；核心板 3V3＝3.3V；电流＜30mA</td><td></td><td class="tick"></td></tr>
+      <tr><td class="step">2 断电→复上电 ×3</td><td>每次均 2闪＋5闪，现象可重复（抓偶发接触不良）</td><td></td><td class="tick"></td></tr>
+      <tr><td class="step">3 额定 8.1V 空载（限流 500mA）</td><td>总电流约 100mA（0.685W≈96mA 口径）；LED 2闪＋5闪</td><td></td><td class="tick"></td></tr>
+      <tr><td class="step">3 断电→插 RC522→上电</td><td>电流增量约 +40mA；LED 只闪 2 下</td><td></td><td class="tick"></td></tr>
+      <tr><td class="step">3 断电→插 SYN6288→上电</td><td>增量约 +5mA（待机）；LED 只闪 2 下</td><td></td><td class="tick"></td></tr>
+      <tr><td class="step">4 电机支路静态（断电，二极管档）</td><td>D2（SS34）正向 0.2–0.5V、反向 OL；装反＝MOS 开通即短路</td><td></td><td class="tick"></td></tr>
+      <tr><td class="step">4 栅极与 J7（8.1V，不接电机）</td><td>J7.1≈VBAT；Q1 栅极(1脚) 松开≈0V／按住 3.0–3.3V；J7.2 按住≈0V</td><td></td><td class="tick"></td></tr>
+      <tr><td class="step">4 接电机按压（限流 ≥1A，按住 ≤2 秒）</td><td>电机转、增量＝电机空载电流（0.5A 量级口径）；松开停转、电流回落</td><td></td><td class="tick"></td></tr>
+    </table>
+    <div class="tblnote">※ 第 2/3 步「闪 5 下」＝rc522_init 失败的预期现象（RC522 未插，读版本号 0x00/0xFF＝SPI 不通），插上 RC522 后应只剩 2 闪。判定只许三值：符合预期／超差（记数值）／断电（记征兆）。</div>
+  </div>
+</div>
+
+<!-- 速查 -->
+<h2 class="faqh">异常处置速查（①–④＝立即断电征兆，先断电再查 33 号）</h2>
+<div class="faq">
+  <div class="q cut"><b>① 限流打满、电压被拉到设定值以下</b> → 输出侧短路（5V/3.3V 轨或核心板）。断电拔核心板再上：恢复＜10mA 量级＝问题在核心板支路</div>
+  <div class="q cut"><b>② 芯片 10 秒内烫手</b>（指背轻碰，轻碰即缩手≈60°C 量级）→ 该芯片击穿/装反/假货</div>
+  <div class="q cut"><b>③ 电解 C5 鼓包/漏液/异响</b> → C5 反接或过压。换电解必须确认极性（色带＝负极），换完重走第 1 步静态</div>
+  <div class="q cut"><b>④ 异味</b> → 就近目检变色、拍照留证；排查期间不许再上电试</div>
+  <div class="q"><b>⑤ 上电不亮（33 症状1）</b>：重插 XT30 全链、检测模块插用电组 J2/J3 → 量 J1≈8.1V → 量 5V：无＝L1 虚焊/C5 反接；有仍不亮＝排母插反（别再上电）/核心板 LDO</div>
+  <div class="q"><b>⑥ 闪 2 下后再闪 5 下（33 症状2）</b>＝rc522_init 失败（SPI 不通），车照常能跑、读卡播报无：断电重插 RC522 对针序（IRQ 不接正常）→ 量座 3V3 带载 3.3V±0.1V → 换备用件/核 SPI 线序（MISO/MOSI 易反）</div>
+  <div class="q"><b>⑦ 炸板排查顺序（42 §7）</b>：拔 J1 → 闻＋摸找热源 → 放电后二极管档逐网量（对地＜5Ω 重点；VBAT–GND＞1kΩ 才许再上电）→ 拔核心板/模块单变量分割 → 先换便宜阻容后换芯片 → 修好从第 1 步静态重走</div>
+  <div class="q"><b>⑧ 电机未按就转（33 症状7）</b> → 立即拔 XT30；查按钮卡滞、R5 10k 下拉虚焊——常转的车绝不能上场</div>
+</div>
+
+<div class="ftr">预期值出处：42-上电调试流程（2026-10-26 版）；实测后回填 31/33 号；异常先断电再查 33-故障速查表。</div>
+
+</body>
+</html>

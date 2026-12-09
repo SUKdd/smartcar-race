@@ -1,0 +1,62 @@
+{
+    "name": "灯压校准",
+    "appid": "__UNI__64012CE",
+    "description": "由白炽灯照度反演斩波调压器的输出有效值电压，并校准刻度盘",
+    "versionName": "1.1.0",
+    "versionCode": "110",
+    "vueVersion": "3",
+    "app-plus": {
+        "usingComponents": true,
+        "nvueStyleCompilation": "uni-app",
+        "compilerVersion": 3,
+        "splashscreen": {
+            "alwaysShowBeforeRender": true,
+            "waiting": true,
+            "autoclose": true,
+            "delay": 0
+        },
+        "modules": {
+            "Camera": {}
+        },
+        "distribute": {
+            "android": {
+                "usesCleartextTraffic": true,
+                "minSdkVersion": 21,
+                "abiFilters": [
+                    "armeabi-v7a",
+                    "arm64-v8a"
+                ],
+                "permissions": [
+                    "<uses-permission android:name=\"android.permission.INTERNET\"/>",
+                    "<uses-permission android:name=\"android.permission.CAMERA\"/>"
+                ]
+            },
+            "ios": {
+                "dSYMs": false
+            },
+            "sdkConfigs": {},
+            "icons": {
+                "android": {
+                    "hdpi": "static/icon/72.png",
+                    "xhdpi": "static/icon/96.png",
+                    "xxhdpi": "static/icon/144.png",
+                    "xxxhdpi": "static/icon/192.png"
+                }
+            }
+        }
+    },
+    "quickapp": {},
+    "mp-weixin": {
+        "appid": "",
+        "setting": {
+            "urlCheck": false
+        },
+        "usingComponents": true
+    },
+    "h5": {
+        "title": "灯压校准",
+        "router": {
+            "mode": "hash"
+        }
+    }
+}
